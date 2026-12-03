@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import {
   CHINTANA_INITIATIVE,
   CURRICULUM_PHASES,
@@ -183,8 +184,31 @@ export const CurriculumSection: React.FC = () => {
           <p className="mt-4 max-w-prose text-base leading-[1.75] text-[#57534E]">
             {CHINTANA_INITIATIVE.description}
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={CHINTANA_INITIATIVE.blogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 bg-[#7F1D1D] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF7F2] transition-colors duration-150 hover:bg-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F1D1D]"
+            >
+              <span>Visit Research Blog</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+
+            <a
+              href={CHINTANA_INITIATIVE.featuredArticleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-2.5 text-xs font-medium text-[#1C1917] transition-colors duration-150 hover:border-[#7F1D1D] hover:text-[#7F1D1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F1D1D]"
+            >
+              <span>Essay: {CHINTANA_INITIATIVE.featuredArticleTitle}</span>
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </div>
+
           <p className="mt-5 border-t border-[#E5DDD0] pt-4 text-xs uppercase tracking-[0.14em] text-[#57534E]">
-            Textbooks · Karnataka State Exam Guides · Mudra & Natyashastra Notes
+            Research Blog · Textbooks · Karnataka State Exam Guides · Natyashastra Notes
           </p>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { FOUNDER_PROFILE } from '../../data/brochureData';
+import { ExternalLink } from 'lucide-react';
+import { CHINTANA_INITIATIVE, FOUNDER_PROFILE } from '../../data/brochureData';
 import { EditorialImage } from '../EditorialImage';
 import { SectionHeader } from '../SectionHeader';
 
@@ -65,6 +66,27 @@ export const FounderSection: React.FC = () => {
                   </ol>
                 </section>
               ))}
+            </div>
+
+            <div className="mt-8 border-t border-[#E5DDD0] pt-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#92400E]">
+                Research & Writing
+              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+                <p className="text-sm leading-relaxed text-[#57534E]">
+                  Explore articles on Natyashastra, dance philosophy, and classical symbolism on{' '}
+                  <span className="font-medium text-[#1C1917]">{CHINTANA_INITIATIVE.title}</span>.
+                </p>
+                <a
+                  href={CHINTANA_INITIATIVE.blogUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#7F1D1D] transition-colors hover:border-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-[#FAF7F2] whitespace-nowrap"
+                >
+                  <span>Read Research Blog</span>
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

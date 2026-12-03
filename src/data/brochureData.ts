@@ -229,7 +229,12 @@ export const GROWTH_AREAS = [
 export const CHINTANA_INITIATIVE = {
   title: 'Nrutya Noopura Chintana',
   description:
-    'Our dedicated knowledge-sharing and research initiative. We are actively developing comprehensive Bharatanatyam textbooks and examination resources to support our students’ academic and artistic growth.',
+    'Our dedicated knowledge-sharing and research initiative. We are actively developing comprehensive Bharatanatyam textbooks, scholarly essays, and examination resources to support our students’ academic and artistic growth.',
+  blogLabel: 'Nrutya Noopura Chintana Blog',
+  blogUrl: 'https://nrutyanoopurachintana.blogspot.com',
+  featuredArticleTitle: 'Why is Lord Shiva known as Lord of Dance?',
+  featuredArticleUrl:
+    'https://nrutyanoopurachintana.blogspot.com/2026/07/why-is-lord-shiva-known-as-lord-of-dance.html?m=1',
   imageSrc: '/src/assets/images/gallery_chintana_manuscripts_1796291545711.jpg',
   imageAlt:
     'Archival Bharatanatyam mudra illustration notebooks, classical treatise volume, and brass nattuvangam cymbals',

@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FirebaseAuthProvider } from './contexts/FirebaseAuthContext';
-import { INSTITUTION_INFO, NAV_ITEMS, OFFICIAL_ASSETS, SectionId } from './data/brochureData';
+import { CHINTANA_INITIATIVE, INSTITUTION_INFO, NAV_ITEMS, OFFICIAL_ASSETS, SectionId } from './data/brochureData';
 import { HomeSection } from './components/sections/HomeSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { FounderSection } from './components/sections/FounderSection';
@@ -189,6 +189,14 @@ export default function App() {
                       {item.label}
                     </button>
                   ))}
+                  <a
+                    href={CHINTANA_INITIATIVE.blogUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-1 transition-colors hover:text-[#7F1D1D] whitespace-nowrap"
+                  >
+                    Research Blog
+                  </a>
                   <button
                     type="button"
                     onClick={() => handleNavigate('portal')}
