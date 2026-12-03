@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-paper: #FAF7F2;
+  --color-limestone: #F2ECE2;
+  --color-ink: #1C1917;
+  --color-ink-muted: #57534E;
+  --color-kumkum: #7F1D1D;
+  --color-bronze: #92400E;
+  --color-hairline: #E5DDD0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}

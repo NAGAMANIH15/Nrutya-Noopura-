@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Guru / administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "createdAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Guru-managed student enrollment authorizing access to a specific Bharatanatyam level (1-12).",
+      "type": "object",
+      "properties": {
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "assignedLevel": {
+          "type": "integer"
+        },
+        "batch": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "studentEmail",
+        "studentName",
+        "assignedLevel",
+        "batch",
+        "active",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Verified student account linked to an authorized enrollment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "enrollmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "integer"
+        },
+        "batch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "enrollmentId",
+        "email",
+        "displayName",
+        "level",
+        "batch",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TextbookCatalog": {
+      "title": "TextbookCatalog",
+      "description": "Publicly listable textbook metadata for authenticated students (excludes protected textbook body and PDFs).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "level": {
+          "type": "integer"
+        },
+        "phaseLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "hasPdf": {
+          "type": "boolean"
+        },
+        "pdfFileName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "level",
+        "phaseLabel",
+        "summary",
+        "hasPdf",
+        "published",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TextbookContent": {
+      "title": "TextbookContent",
+      "description": "Level-gated textbook study notes, reference links, and PDF chunk manifest.",
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer"
+        },
+        "studyNotes": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "pdfChunkCount": {
+          "type": "integer"
+        },
+        "pdfFileName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["level", "studyNotes", "pdfChunkCount", "authorId", "updatedAt"]
+    },
+    "TextbookChunk": {
+      "title": "TextbookChunk",
+      "description": "Base64-encoded PDF slice stored inside Firestore free tier under 750KB.",
+      "type": "object",
+      "properties": {
+        "chunkIndex": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["chunkIndex", "level", "data", "authorId"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Guru-uploaded performance, costume, or research photograph displayed in the public Visual Journey gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["performances", "costume", "research"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 650000
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "categoryLabel",
+        "description",
+        "attribution",
+        "imageDataUrl",
+        "published",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdmissionInquiry": {
+      "title": "AdmissionInquiry",
+      "description": "Prospective student admission inquiry submitted through the Admissions page.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "bracket": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "batch": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentName", "contact", "bracket", "batch", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized Guru administrator documents."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Guru-created student enrollment records authorizing level access."
+    },
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Authenticated student profile linked to an enrollment."
+    },
+    "/textbookCatalog/{bookId}": {
+      "schema": { "$ref": "#/entities/TextbookCatalog" },
+      "description": "Syllabi metadata for Nrutya Noopura Chintana textbooks."
+    },
+    "/textbookContent/{bookId}": {
+      "schema": { "$ref": "#/entities/TextbookContent" },
+      "description": "Level-gated textbook study notes, URLs, and PDF metadata."
+    },
+    "/textbookContent/{bookId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/TextbookChunk" },
+      "description": "Slice of a PDF textbook stored within Firestore document bounds."
+    },
+    "/galleryPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Compressed performance and studio photographs uploaded by the Guru."
+    },
+    "/admissionInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/AdmissionInquiry" },
+      "description": "Admission inquiries readable exclusively by the Guru."
+    }
+  }
+}

@@ -1,0 +1,355 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'nrutyanoopurakalashaale@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 200 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEnrollment(data) {
+      return data.keys().hasAll([
+          'studentEmail', 'studentName', 'assignedLevel', 'batch',
+          'active', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'studentEmail', 'studentName', 'assignedLevel', 'batch',
+          'active', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.studentEmail is string && data.studentEmail.size() >= 5 && data.studentEmail.size() <= 200 &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.assignedLevel is int && data.assignedLevel >= 1 && data.assignedLevel <= 12 &&
+        data.batch is string && data.batch.size() >= 3 && data.batch.size() <= 80 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy == request.auth.uid;
+    }
+
+    function isValidStudentProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'enrollmentId', 'email', 'displayName',
+          'level', 'batch', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'enrollmentId', 'email', 'displayName',
+          'level', 'batch', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        isValidId(data.enrollmentId) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.level is int && data.level >= 1 && data.level <= 12 &&
+        data.batch is string && data.batch.size() >= 1 && data.batch.size() <= 80 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTextbookCatalog(data) {
+      return data.keys().hasAll([
+          'title', 'level', 'phaseLabel', 'summary', 'hasPdf',
+          'published', 'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'level', 'phaseLabel', 'summary', 'hasPdf',
+          'pdfFileName', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.level is int && data.level >= 1 && data.level <= 12 &&
+        data.phaseLabel is string && data.phaseLabel.size() >= 2 && data.phaseLabel.size() <= 80 &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 600 &&
+        data.hasPdf is bool &&
+        (!('pdfFileName' in data) || (data.pdfFileName is string && data.pdfFileName.size() <= 160)) &&
+        data.published is bool &&
+        data.authorId is string && data.authorId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTextbookContent(data) {
+      return data.keys().hasAll(['level', 'studyNotes', 'pdfChunkCount', 'authorId', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'level', 'studyNotes', 'externalUrl', 'pdfChunkCount',
+          'pdfFileName', 'authorId', 'updatedAt'
+        ]) &&
+        data.level is int && data.level >= 1 && data.level <= 12 &&
+        data.studyNotes is string && data.studyNotes.size() <= 40000 &&
+        (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 500)) &&
+        data.pdfChunkCount is int && data.pdfChunkCount >= 0 && data.pdfChunkCount <= 8 &&
+        (!('pdfFileName' in data) || (data.pdfFileName is string && data.pdfFileName.size() <= 160)) &&
+        data.authorId is string && data.authorId == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTextbookChunk(data) {
+      return data.keys().hasAll(['chunkIndex', 'level', 'data', 'authorId']) &&
+        data.keys().hasOnly(['chunkIndex', 'level', 'data', 'authorId']) &&
+        data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex < 8 &&
+        data.level is int && data.level >= 1 && data.level <= 12 &&
+        data.data is string && data.data.size() >= 1 && data.data.size() <= 750000 &&
+        data.authorId is string && data.authorId == request.auth.uid;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'categoryLabel', 'description',
+          'attribution', 'imageDataUrl', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'categoryLabel', 'description',
+          'attribution', 'imageDataUrl', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category in ['performances', 'costume', 'research'] &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 80 &&
+        data.description is string && data.description.size() >= 2 && data.description.size() <= 500 &&
+        data.attribution is string && data.attribution.size() >= 2 && data.attribution.size() <= 120 &&
+        data.imageDataUrl is string && data.imageDataUrl.size() >= 20 && data.imageDataUrl.size() <= 650000 &&
+        data.published is bool &&
+        data.authorId is string && data.authorId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data, allowReviewed) {
+      return data.keys().hasAll(['studentName', 'contact', 'bracket', 'batch', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['studentName', 'contact', 'bracket', 'batch', 'notes', 'status', 'createdAt']) &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 160 &&
+        data.bracket is string && data.bracket.size() >= 2 && data.bracket.size() <= 80 &&
+        data.batch is string && data.batch.size() >= 2 && data.batch.size() <= 80 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 600)) &&
+        (allowReviewed ? (data.status in ['new', 'reviewed']) : (data.status == 'new')) &&
+        data.createdAt is timestamp;
+    }
+
+    function studentCanReadLevel(bookLevel) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.active == true &&
+        bookLevel <= get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.level;
+    }
+
+    // --- Collection Rules ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow get: if isValidId(enrollmentId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().studentEmail == request.auth.token.email)
+      );
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && resource.data.studentEmail == request.auth.token.email);
+      allow create: if isValidId(enrollmentId) &&
+        isAdmin() &&
+        isValidEnrollment(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(enrollmentId) &&
+        isAdmin() &&
+        isValidEnrollment(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentEmail', 'studentName', 'assignedLevel', 'batch', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(enrollmentId) && isAdmin();
+    }
+
+    match /studentProfiles/{userId} {
+      allow get: if isValidId(userId) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.uid == userId)
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidStudentProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            request.auth.uid == userId &&
+            incoming().uid == request.auth.uid &&
+            incoming().email == request.auth.token.email &&
+            incoming().active == true &&
+            exists(/databases/$(database)/documents/enrollments/$(incoming().enrollmentId)) &&
+            get(/databases/$(database)/documents/enrollments/$(incoming().enrollmentId)).data.active == true &&
+            get(/databases/$(database)/documents/enrollments/$(incoming().enrollmentId)).data.studentEmail == request.auth.token.email &&
+            incoming().level == get(/databases/$(database)/documents/enrollments/$(incoming().enrollmentId)).data.assignedLevel &&
+            incoming().batch == get(/databases/$(database)/documents/enrollments/$(incoming().enrollmentId)).data.batch
+          )
+        );
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidStudentProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'level', 'batch', 'active', 'updatedAt', 'enrollmentId', 'email'
+            ])) ||
+          (request.auth.uid == userId &&
+            incoming().enrollmentId == existing().enrollmentId &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'level', 'batch', 'active', 'updatedAt'
+            ]) &&
+            exists(/databases/$(database)/documents/enrollments/$(existing().enrollmentId)) &&
+            get(/databases/$(database)/documents/enrollments/$(existing().enrollmentId)).data.studentEmail == request.auth.token.email &&
+            incoming().level == get(/databases/$(database)/documents/enrollments/$(existing().enrollmentId)).data.assignedLevel &&
+            incoming().batch == get(/databases/$(database)/documents/enrollments/$(existing().enrollmentId)).data.batch &&
+            incoming().active == get(/databases/$(database)/documents/enrollments/$(existing().enrollmentId)).data.active)
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /textbookCatalog/{bookId} {
+      allow get: if isValidId(bookId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().published == true)
+      );
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && resource.data.published == true);
+      allow create: if isValidId(bookId) &&
+        isAdmin() &&
+        isValidTextbookCatalog(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId) &&
+        isAdmin() &&
+        isValidTextbookCatalog(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().authorId == existing().authorId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'level', 'phaseLabel', 'summary', 'hasPdf', 'pdfFileName', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookId) && isAdmin();
+    }
+
+    match /textbookContent/{bookId} {
+      allow get: if isValidId(bookId) && (
+        isAdmin() ||
+        studentCanReadLevel(existing().level)
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(bookId) &&
+        isAdmin() &&
+        isValidTextbookContent(incoming()) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/textbookCatalog/$(bookId));
+      allow update: if isValidId(bookId) &&
+        isAdmin() &&
+        isValidTextbookContent(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'level', 'studyNotes', 'externalUrl', 'pdfChunkCount', 'pdfFileName', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookId) && isAdmin();
+
+      match /chunks/{chunkId} {
+        allow get: if isValidId(bookId) && isValidId(chunkId) && (
+          isAdmin() || (
+            exists(/databases/$(database)/documents/textbookContent/$(bookId)) &&
+            studentCanReadLevel(get(/databases/$(database)/documents/textbookContent/$(bookId)).data.level)
+          )
+        );
+        allow list: if isAdmin();
+        allow create: if isValidId(bookId) && isValidId(chunkId) &&
+          isAdmin() &&
+          isValidTextbookChunk(incoming()) &&
+          exists(/databases/$(database)/documents/textbookContent/$(bookId));
+        allow update: if isValidId(bookId) && isValidId(chunkId) &&
+          isAdmin() &&
+          isValidTextbookChunk(incoming()) &&
+          incoming().authorId == existing().authorId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['chunkIndex', 'level', 'data']);
+        allow delete: if isValidId(bookId) && isValidId(chunkId) && isAdmin();
+      }
+    }
+
+    match /galleryPhotos/{photoId} {
+      allow get: if isValidId(photoId) && (
+        existing().published == true || isAdmin()
+      );
+      allow list: if isAdmin() || resource.data.published == true;
+      allow create: if isValidId(photoId) &&
+        isAdmin() &&
+        isValidGalleryPhoto(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(photoId) &&
+        isAdmin() &&
+        isValidGalleryPhoto(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().authorId == existing().authorId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'categoryLabel', 'description',
+          'attribution', 'imageDataUrl', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    match /admissionInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming(), false) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId) &&
+        isAdmin() &&
+        isValidInquiry(incoming(), true) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}
